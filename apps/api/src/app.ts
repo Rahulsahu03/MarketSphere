@@ -38,6 +38,7 @@ const swaggerSpec = {
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(helmet());
   const allowedOrigins = process.env.CORS_ORIGIN
@@ -52,6 +53,7 @@ export function createApp() {
     max: process.env.NODE_ENV === 'test' ? 10000 : 120,
     standardHeaders: true,
     legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
   });
   app.use('/api', apiLimiter);
 
@@ -63,8 +65,13 @@ export function createApp() {
     res.send(metrics.toPrometheus());
   });
 
-  // Swagger docs
-  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  // Swagger & OpenAPI spec
+  app.get('/api/docs.json', (_req, res) => res.json(swaggerSpec));
+  try {
+    app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+  } catch {
+    app.get('/api/docs', (_req, res) => res.json(swaggerSpec));
+  }
 
   // v1 API routes
   app.use('/api/v1/auth', authRouter);
