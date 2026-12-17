@@ -2,7 +2,6 @@ import cors from 'cors';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
-import swaggerUi from 'swagger-ui-express';
 import { errorHandler } from './lib/errors';
 import { metrics } from './lib/metrics';
 import { requestIdMiddleware } from './middleware/requestId';
@@ -65,13 +64,12 @@ export function createApp() {
     res.send(metrics.toPrometheus());
   });
 
-  // Swagger & OpenAPI spec
+  // Swagger & OpenAPI spec (CDN-backed Swagger UI so serverless bundles stay lightweight)
   app.get('/api/docs.json', (_req, res) => res.json(swaggerSpec));
-  if (!process.env.VERCEL) {
-    app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-  } else {
-    app.get('/api/docs', (_req, res) => res.json(swaggerSpec));
-  }
+  app.get('/api/docs', (_req, res) => {
+    res.setHeader('Content-Type', 'text/html');
+    res.send(`<!DOCTYPE html><html><head><title>MarketSphere API Docs</title><link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" /></head><body><div id="swagger-ui"></div><script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script><script>window.ui = SwaggerUIBundle({ url: '/api/docs.json', dom_id: '#swagger-ui' });</script></body></html>`);
+  });
 
   // v1 API routes
   app.use('/api/v1/auth', authRouter);
