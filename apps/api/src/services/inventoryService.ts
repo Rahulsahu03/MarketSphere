@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 import { BadRequestError, ConflictError, NotFoundError } from '../lib/errors';
 import { store } from '../store/inMemoryStore';
 import { StockReservationRecord } from '../store/types';

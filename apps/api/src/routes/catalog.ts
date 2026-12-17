@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 import { z } from 'zod';
 import { env } from '../config/env';
 import { ForbiddenError, NotFoundError } from '../lib/errors';

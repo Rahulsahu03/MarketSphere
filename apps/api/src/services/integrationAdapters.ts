@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import path from 'path';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 import { BadRequestError } from '../lib/errors';
 import { logger } from '../lib/logger';
 

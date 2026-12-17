@@ -67,9 +67,9 @@ export function createApp() {
 
   // Swagger & OpenAPI spec
   app.get('/api/docs.json', (_req, res) => res.json(swaggerSpec));
-  try {
+  if (!process.env.VERCEL) {
     app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-  } catch {
+  } else {
     app.get('/api/docs', (_req, res) => res.json(swaggerSpec));
   }
 

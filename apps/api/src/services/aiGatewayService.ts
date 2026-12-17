@@ -1,4 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID as uuidv4 } from 'crypto';
 import { env } from '../config/env';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../lib/errors';
 import { logger, redactSensitive } from '../lib/logger';
