@@ -4,6 +4,7 @@ COPY package*.json ./
 COPY apps/web/package*.json ./apps/web/
 RUN npm ci --workspace=apps/web --include-workspace-root
 COPY apps/web ./apps/web/
+ENV DOCKER_BUILD=true
 RUN npm --workspace=apps/web run build
 
 FROM node:22-alpine AS runner

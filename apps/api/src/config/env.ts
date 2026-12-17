@@ -3,7 +3,7 @@ dotenv.config();
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
-  port: Number(process.env.API_PORT || 4000),
+  port: Number(process.env.PORT || process.env.API_PORT || 4000),
   databaseUrl: process.env.DATABASE_URL || '',
   redisUrl: process.env.REDIS_URL || '',
   useInMemoryStore: process.env.USE_IN_MEMORY_STORE === 'true' || process.env.NODE_ENV === 'test',
