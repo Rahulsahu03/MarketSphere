@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: marketsphere-api
+    static_configs:
+      - targets: ["api:4000"]
+  - job_name: marketsphere-python-engine
+    static_configs:
+      - targets: ["python-engine:8000"]

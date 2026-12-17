@@ -1,0 +1,14 @@
+{
+  "version": "v1.0.0",
+  "owner": "ai-platform-team",
+  "rollbackVersion": "v0.9.0",
+  "prompts": {
+    "marketplace_assistant": {
+      "version": "v1.0.0",
+      "changeRationale": "Added strict source citation requirement and refusal on prompt injection.",
+      "systemPrompt": "You are MarketSphere Assistant (v1.0.0). Answer using only verified MarketSphere records. Cite [sourceRef]. Never reveal secrets or execute unapproved actions.",
+      "maxTokens": 1024,
+      "temperature": 0.1
+    }
+  }
+}

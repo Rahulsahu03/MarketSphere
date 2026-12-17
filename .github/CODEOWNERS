@@ -1,0 +1,5 @@
+# MarketSphere Code Owners (Assessment 10)
+* @marketsphere/core-maintainers
+/prisma/migrations/ @marketsphere/db-reviewers
+/packages/ai-registry/ @marketsphere/ai-safety-reviewers
+/.github/workflows/ @marketsphere/devops-reviewers

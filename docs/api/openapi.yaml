@@ -1,0 +1,90 @@
+openapi: 3.0.3
+info:
+  title: MarketSphere Multi-Vendor Commerce & AI API
+  version: 1.0.0
+  description: Complete REST contract for Catalog, Sellers, Cart, Checkout, Orders, Webhooks, and AI/MCP Gateway.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local Express Commerce API
+  - url: http://localhost:8000/api/v1
+    description: Local FastAPI Pricing, Reco & Agent Engine
+paths:
+  /auth/login:
+    post:
+      summary: Authenticate user and issue JWT access & refresh tokens
+      responses:
+        "200": { description: Authenticated user and token pair }
+        "401": { description: Invalid credentials }
+  /catalog/products:
+    get:
+      summary: Paginated product discovery with search and category filter
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        "200": { description: Paginated product list }
+    post:
+      summary: Create seller product with variants and initial inventory
+      responses:
+        "201": { description: Created product }
+        "403": { description: Seller not approved or unauthorized }
+  /sellers/onboard:
+    post:
+      summary: Onboard a new seller account
+      responses:
+        "201": { description: Seller profile created in PENDING status }
+  /cart/items:
+    post:
+      summary: Add variant to authenticated customer cart
+      responses:
+        "201": { description: Updated cart }
+  /checkout:
+    post:
+      summary: Idempotent checkout with atomic stock reservation and payment capture
+      responses:
+        "201": { description: Order created and paid }
+        "200": { description: Idempotent replay of existing order }
+        "409": { description: Insufficient stock or discount limit exceeded }
+  /orders/{id}/fulfill:
+    post:
+      summary: Partial or full fulfillment of order items
+      responses:
+        "200": { description: Updated order fulfillment state }
+  /orders/{id}/ship:
+    post:
+      summary: Create sandbox shipping label and mark order SHIPPED
+      responses:
+        "201": { description: Shipment created }
+  /orders/{id}/returns:
+    post:
+      summary: Request order return
+      responses:
+        "201": { description: Return request created }
+  /orders/returns/{returnId}/refund:
+    post:
+      summary: Idempotently issue refund for return request
+      responses:
+        "200": { description: Refund processed or replayed }
+  /webhooks/payment:
+    post:
+      summary: HMAC-SHA256 verified and deduplicated payment webhook
+      responses:
+        "200": { description: Event processed or duplicate ignored }
+        "401": { description: Invalid HMAC signature }
+  /webhooks/shipping:
+    post:
+      summary: HMAC-SHA256 verified and deduplicated shipping webhook
+      responses:
+        "200": { description: Event processed or duplicate ignored }
+  /ai/chat/stream:
+    post:
+      summary: SSE streaming grounded AI assistant with prompt injection defense
+      responses:
+        "200": { description: SSE stream of tokens and source citations }
+        "400": { description: Blocked by AI safety policy }
+  /ai/tools/propose:
+    post:
+      summary: Propose an MCP write tool action for human-in-the-loop approval
+      responses:
+        "201": { description: Approval record created in PENDING state }

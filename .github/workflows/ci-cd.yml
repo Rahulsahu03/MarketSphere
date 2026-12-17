@@ -1,0 +1,59 @@
+name: MarketSphere CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-and-web-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:api
+      - run: npm run test:web
+      - run: npm run build
+
+  python-and-ai-eval-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r services/python-engine/requirements.txt
+      - run: pytest -c services/python-engine/pytest.ini services/python-engine/tests -v
+      - name: AI Quality & Safety Gate
+        run: python services/python-engine/eval/run_eval.py
+
+  docker-build:
+    needs: [api-and-web-checks, python-and-ai-eval-gate]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config
+      - run: docker build -f apps/api/Dockerfile .
+      - run: docker build -f apps/web/Dockerfile .
+      - run: docker build -f services/python-engine/Dockerfile .
+
+  deploy-staging:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [docker-build]
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - run: echo "Deploying verified images to staging environment..."
+
+  deploy-production:
+    needs: [deploy-staging]
+    runs-on: ubuntu-latest
+    environment: production # Requires manual approval in GitHub Environments
+    steps:
+      - run: echo "Deploying approved release to production with rollback tag..."
