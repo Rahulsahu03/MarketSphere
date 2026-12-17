@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
+import { env } from '../config/env';
 import { ForbiddenError, NotFoundError } from '../lib/errors';
 import { AuthenticatedRequest, requireAuth, requireRole } from '../middleware/auth';
 import { validateBody } from '../middleware/validate';
@@ -196,4 +197,26 @@ catalogRouter.post('/inventory/restock', requireAuth, requireRole('SELLER', 'WAR
   } catch (err) {
     return next(err);
   }
+});
+
+catalogRouter.get('/recommendations/:userId', async (req, res) => {
+  try {
+    const targetUrl = new URL(`/api/v1/recommendations/${encodeURIComponent(String(req.params.userId))}`, env.pythonEngineUrl);
+    const upstream = await fetch(targetUrl, { signal: AbortSignal.timeout(3000) });
+    if (upstream.ok) {
+      const data = await upstream.json();
+      return res.json(data);
+    }
+  } catch {
+    // Graceful fallback if python-engine is unreachable
+  }
+  const fallback = store.products.filter((p) => p.isActive).slice(0, 3).map((p) => ({
+    product_id: p.id,
+    title: p.title,
+    category: p.category,
+    score: 0.75,
+    reason: 'Marketplace fallback recommendation',
+    is_fallback: true,
+  }));
+  return res.json({ user_id: req.params.userId, strategy: 'API_FALLBACK', confidence: 0.6, recommendations: fallback });
 });
