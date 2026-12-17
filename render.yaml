@@ -23,10 +23,6 @@ services:
         value: mock
       - key: CORS_ORIGIN
         value: "*"
-      - key: DATABASE_URL
-        fromDatabase:
-          name: marketsphere-db
-          property: connectionString
       - key: PYTHON_ENGINE_URL
         fromService:
           type: web
@@ -46,9 +42,3 @@ services:
         value: 3.11.9
       - key: AI_PROVIDER
         value: mock
-
-databases:
-  - name: marketsphere-db
-    plan: free
-    databaseName: marketsphere
-    user: marketsphere
