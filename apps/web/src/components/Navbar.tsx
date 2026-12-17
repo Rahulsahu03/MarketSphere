@@ -11,6 +11,7 @@ export function Navbar() {
   const [aiOpen, setAiOpen] = useState(false);
 
   const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
+  const role = user?.role;
 
   return (
     <>
@@ -22,15 +23,24 @@ export function Navbar() {
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-slate-700 md:flex">
             <Link href="/" className="hover:text-indigo-600">Storefront</Link>
-            <Link href="/orders" className="flex items-center gap-1 hover:text-indigo-600">
-              <Package className="h-4 w-4" /> Orders
-            </Link>
-            <Link href="/seller" className="flex items-center gap-1 hover:text-indigo-600">
-              <Store className="h-4 w-4" /> Seller Portal
-            </Link>
-            <Link href="/admin" className="flex items-center gap-1 hover:text-indigo-600">
-              <ShieldCheck className="h-4 w-4" /> Admin
-            </Link>
+
+            {user && (
+              <Link href="/orders" className="flex items-center gap-1 hover:text-indigo-600">
+                <Package className="h-4 w-4" /> {role === 'CUSTOMER' ? 'My Orders' : 'Orders'}
+              </Link>
+            )}
+
+            {(role === 'SELLER' || role === 'ADMIN') && (
+              <Link href="/seller" className="flex items-center gap-1 hover:text-indigo-600">
+                <Store className="h-4 w-4" /> Seller Portal
+              </Link>
+            )}
+
+            {(role === 'ADMIN' || role === 'SUPPORT_AGENT' || role === 'WAREHOUSE_OPERATOR') && (
+              <Link href="/admin" className="flex items-center gap-1 hover:text-indigo-600">
+                <ShieldCheck className="h-4 w-4" /> Admin
+              </Link>
+            )}
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -41,13 +51,15 @@ export function Navbar() {
               <Bot className="h-4 w-4" /> AI Assistant
             </button>
 
-            <Link
-              href="/checkout"
-              className="relative flex items-center gap-1 rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              <span>Cart ({cartCount})</span>
-            </Link>
+            {(!role || role === 'CUSTOMER') && (
+              <Link
+                href="/checkout"
+                className="relative flex items-center gap-1 rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium hover:bg-slate-50"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                <span>Cart ({cartCount})</span>
+              </Link>
+            )}
 
             {user ? (
               <div className="flex items-center gap-2">
